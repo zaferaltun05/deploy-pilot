@@ -1,0 +1,22 @@
+{
+  "app.name": "DeployPilot",
+  "app.tagline": "Uçuş Öncesi Dağıtım ve Sunucu Yönetim Merkezi",
+  "nav.checklist": "Kontrol Listesi ve Dağıtım",
+  "nav.compose": "Docker Compose",
+  "nav.logs": "Dağıtım Günlükleri",
+  "status.local": "Yerel Yönetim · 127.0.0.1",
+  "theme.light": "Açık",
+  "theme.dark": "Koyu",
+  "ops.profiles": "Dağıtım Profilleri",
+  "ops.activeRelease": "Etkin Sürüm",
+  "ops.previousRelease": "Geri Alma Hedefi",
+  "ops.releaseTag": "Hedef Sürüm Etiketi",
+  "ops.dryRun": "Ön İzleme (Dry Run)",
+  "ops.deploy": "Dağıt + Sağlık Kontrolü",
+  "ops.rollback": "Güvenli Geri Alma",
+  "ops.probeHealth": "HTTP/TCP Sağlık Kontrolü",
+  "ops.tools": "Algılanan Yerel CLI Araçları",
+  "ops.liveLog": "Canlı İşlem Günlüğü",
+  "compose.title": "Üretilen Docker Compose Manifestosu",
+  "logs.title": "Dağıtım ve Geri Alma Geçmişi"
+}

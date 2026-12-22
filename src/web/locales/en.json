@@ -1,0 +1,22 @@
+{
+  "app.name": "DeployPilot",
+  "app.tagline": "Pre-Flight Deployment & Server Ops Console",
+  "nav.checklist": "Pre-Flight & Deploy",
+  "nav.compose": "Docker Compose",
+  "nav.logs": "Deployment Logs",
+  "status.local": "Local Ops · 127.0.0.1",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "ops.profiles": "Deployment Profiles",
+  "ops.activeRelease": "Active Release",
+  "ops.previousRelease": "Rollback Target",
+  "ops.releaseTag": "Target Release Tag",
+  "ops.dryRun": "Pre-Flight Dry Run",
+  "ops.deploy": "Deploy + Health Check",
+  "ops.rollback": "Safe Rollback",
+  "ops.probeHealth": "Run HTTP/TCP Health Probe",
+  "ops.tools": "Detected Local CLI Tools",
+  "ops.liveLog": "Live Operation Log",
+  "compose.title": "Generated Docker Compose Manifest",
+  "logs.title": "Deployment & Rollback History"
+}

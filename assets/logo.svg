@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="#17181A" stroke="#2F3238" stroke-width="6"/>
+  <!-- Paper plane formed from a pre-flight check mark -->
+  <polygon points="44,126 212,56 154,204 118,150" fill="#212327" stroke="#FF9A3D" stroke-width="7" stroke-linejoin="round"/>
+  <polyline points="82,134 118,150 212,56" stroke="#7CCB8B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
