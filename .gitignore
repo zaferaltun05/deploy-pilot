@@ -9,4 +9,6 @@ data-shot*/
 *.log
 .DS_Store
 Thumbs.db
-.venv-test/
+.venv*/
+__pycache__/
+*.pyc
