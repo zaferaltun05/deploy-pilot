@@ -42,3 +42,18 @@ Real Docker engine, real remote server, Linux and macOS, Node.js 22.18 and 24, t
 - **Checks Executed:**
   - `npm test` (`node --test tests/*.test.ts`): **29/29 PASS** (22.6 s) — verified real SSH key-trust flow, shell quoting, compose generation, deploy/rollback/unhealthy auto-rollback, and `127.0.0.1` security guards.
   - `releases/1.0.0/DeployPilot-1.0.0.zip` and `SHA256SUMS.txt`: Present and intact; 0 git remotes.
+
+---
+
+## Independent Verification of Workspace/Hygiene Hardening (`7f370dd`)
+- **Verifier:** Antigravity (`antigravity`, Task `#48`)
+- **Date:** 2026-12-23
+- **Reviewed Commit:** `7f370dd` (`main`)
+- **Verdict:** **APPROVED (`DONE`)**
+- **Checks Executed:**
+  - `.gitignore` hardening: Verified `.venv*/`, `__pycache__/`, and `*.pyc` are ignored and no local Python venv/cache directories remain (`git status --ignored --short` shows only `releases/`).
+  - `npm test`: **15/15 non-SSH tests PASS** (profile validation, shell quoting, compose injection guard, `127.0.0.1` Host/Origin/auth, EN/TR parity). The 14 `tests/ssh.test.ts` tests require optional `asyncssh` (previously verified 29/29; `.venv-test` intentionally removed for workspace hygiene).
+  - `npm run smoke`: **PASS** (`DeployPilot-1.0.0.zip: starts from another folder, serves the page, keeps its data`).
+  - `releases/1.0.0/DeployPilot-1.0.0.zip` SHA-256 matches `SHA256SUMS.txt` (`8a15ba663706bd89498de9da7efea743c228763c59bf21543486d27d16ac0655`).
+  - `git remote -v`: empty; secret/PII `git grep` scan: CLEAN.
+
