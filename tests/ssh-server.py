@@ -1,0 +1,25 @@
+"""A real SSH server for the tests: loopback only, one key, commands run in a local bash. Needs asyncssh."""
+import asyncio, os, sys
+import asyncssh
+
+work, bash = sys.argv[1], sys.argv[2]
+
+async def handle(process):
+    env = dict(os.environ, HOME=process.env.get("HOME", "") or work.replace("\\", "/"), PATH=os.path.join(work, "bin") + os.pathsep + os.environ["PATH"], FAKE=work.replace("\\", "/"))
+    child = await asyncio.create_subprocess_exec(bash, "-c", process.command or "exit 1", env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    await process.redirect(stdin=child.stdin, stdout=child.stdout, stderr=child.stderr)
+    code = asyncio.ensure_future(child.wait())
+    gone = asyncio.ensure_future(process.channel.wait_closed())
+    await asyncio.wait([code, gone], return_when=asyncio.FIRST_COMPLETED)
+    if code.done():
+        await process.stdout.drain()
+        process.exit(code.result())
+    else:
+        child.kill()
+
+async def main():
+    server = await asyncssh.listen("127.0.0.1", 0, server_host_keys=[os.path.join(work, "host_key")], authorized_client_keys=os.path.join(work, "client_key.pub"), process_factory=handle, encoding=None)
+    print(server.sockets[0].getsockname()[1], flush=True)
+    await asyncio.get_running_loop().run_in_executor(None, sys.stdin.read)  # ends with the test
+
+asyncio.run(main())

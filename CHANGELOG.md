@@ -1,4 +1,10 @@
 # Changelog
 
-## [1.0.0] - 2026-12-23
-- Initial release: zero-dependency TypeScript + `node:sqlite` WAL deployment console, safe SSH/Docker Compose builders, real HTTP/TCP health probes, automatic and manual rollback engine, hardened `127.0.0.1` server, Pre-Flight Checklist EN/TR Dark/Light UI, automated mock-server tests, CI, portable zip, and unpacked smoke test.
+## 1.0.0 – not published yet
+
+- Checklist read from the server before each deployment
+- Deployment with health check, automatic and manual rollback, and a lock on the server
+- Server key confirmation, live logs, service control, compose file view and creation
+- Profiles with export and import, history, English and Turkish, light and dark
+
+The first internal draft only simulated deployments; see `docs/REVIEW.md`.

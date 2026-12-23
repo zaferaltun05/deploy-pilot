@@ -1,50 +1,52 @@
+<p align="center"><img src="src/web/logo.svg" alt="" width="96" height="96" /></p>
+
 # DeployPilot
 
-<p align="center">
-  <img src="assets/logo.svg" alt="DeployPilot Logo" width="120" height="120" />
-</p>
+Deploys Docker Compose applications to your own servers over SSH, checks that the new release is healthy and goes back to the previous one when it is not. It runs on your computer, in your browser, without an account.
 
-**DeployPilot** is a zero-dependency, offline-first TypeScript application & server deployment console built on Node.js 24's built-in **SQLite (`node:sqlite` WAL)** and a **Pre-Flight Checklist** web UI. Manage SSH + Docker Compose profiles, preview exact commands with dry-run, run real HTTP/TCP health probes, inspect live deployment logs, and trigger automatic or 1-click safe rollbacks.
+[Türkçe](README.tr.md) · [User guide](docs/USER_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
-- **Turkish documentation:** [README.tr.md](README.tr.md)
-- **User Guide:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Security Policy:** [SECURITY.md](SECURITY.md)
+![A finished deployment with its checklist](docs/screenshots/release-dark-en.png)
 
-## Features
+## What it does
 
-- **SQLite Deployment Profiles (`node:sqlite` WAL):** Persist SSH connection profiles, Docker Compose filenames, image names, active/previous release tags, and full deployment history locally.
-- **Safe SSH & Docker Compose Builders:** Generates strict `BatchMode=yes` SSH key-based argv lists (never stores plaintext SSH passwords, rejects shell metacharacters) and validated `docker-compose.yml` manifests.
-- **Real HTTP & TCP Health Probes:** Executes live HTTP status and TCP socket handshake probes with millisecond latency measurement.
-- **Automatic & Manual Safe Rollback:** Automatically rolls back to the previous release if post-deploy health checks fail (verified against a local mock HTTP server returning `503`), plus 1-click manual rollback.
-- **Hardened `127.0.0.1` Server:** Zero third-party runtime dependencies; enforces `Host`, `Origin`, and `Content-Type: application/json`.
-- **Bilingual & Dual Theme:** Complete **English** and **Turkish** UI (100% key parity test) and **Dark** / **Light** Pre-Flight Checklist themes.
+- **Checklist before every deployment.** Connection, server key, Docker, folder, disk space, compose file and the way back are read from the server. If something is missing, nothing is changed.
+- **Deployment with a way back.** Pull, start, health check. An unhealthy release is replaced by the previous one, and that one is checked too. You can also go back by hand.
+- **Health checks** by web address, by port and by container state, from your computer or from the server itself.
+- **Live logs** of the deployment and of the running services; restart, stop and start of single services.
+- **Compose file.** Shows the file on the server, or creates a small one when there is none.
+- **Profiles and history** in a local SQLite file, with export and import. English and Turkish, light and dark.
 
-## Verification Notice
-> SSH/Docker command construction, SQLite persistence, real HTTP/TCP health probes, and automatic rollback on `503` are verified with automated tests against local mock servers (`tests/deploypilot.test.ts`). Live remote SSH/Docker production clusters have not been tested in this build.
-
-## Screenshots
-
-| Pre-Flight Ops Deck (Dark · EN) | Pre-Flight Ops Deck (Light · TR) |
+| Automatic rollback (Turkish, light) | Services and live log |
 |---|---|
-| ![DeployPilot Dark EN](docs/screenshots/ops-dark-en.png) | ![DeployPilot Light TR](docs/screenshots/ops-light-tr.png) |
+| ![Rollback](docs/screenshots/rollback-light-tr.png) | ![Services](docs/screenshots/services-light-en.png) |
 
-## Quick Start
+## Start
 
-Requires Node.js 22.6+ (tested on Node.js 26 — zero `npm install` needed!).
+You need [Node.js](https://nodejs.org) 22.18 or newer and the `ssh` program (part of Windows 10/11, macOS and Linux). There is nothing to install.
 
 ```bash
 npm start
 ```
-Open `http://127.0.0.1:47900` in your browser.
 
-### Run Tests, Package & Smoke Check
+Open the address that is printed; it contains the access key of this start. The packaged version has `start-deploypilot.cmd` and `start-deploypilot.sh`, which also open the browser.
+
+The server needs a POSIX shell, Docker with the Compose plugin, and an account that signs in with an SSH key and may use Docker. The compose file must use the variable `RELEASE_TAG`:
+
+```yaml
+image: "ghcr.io/me/shop:${RELEASE_TAG:?}"
+```
+
+## What was tested, and what was not
+
+The tests use the real `ssh` program and a real SSH server on the same computer. **Docker on that server is a stand-in script**: no real Docker engine and no remote production server was used. Compose files made by DeployPilot are checked by the real `docker compose config` when it is installed. Tests ran on Windows 11 with Node.js 26; the CI file for Linux and for Node.js 22.18 and 24 has not run yet. See [known limitations](docs/KNOWN_LIMITATIONS.md).
+
 ```bash
-npm test
-npm run package
-npm run smoke
+npm test               # needs Python with asyncssh, see CONTRIBUTING.md
+npm run test:browser
+npm run package && npm run smoke
 ```
 
 ## License
 
-MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE)

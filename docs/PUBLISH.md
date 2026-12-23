@@ -1,12 +1,9 @@
-# DeployPilot — Publish & Portfolio Metadata
+# Publishing notes
 
-- **Repository Name:** `deploypilot`
-- **Short Description (EN):** Zero-dependency TypeScript & SQLite deployment console with SSH/Docker Compose builders, real HTTP/TCP health probes, live logs, and automatic safe rollback.
-- **Short Description (TR):** SSH/Docker Compose profilleri, gerçek HTTP/TCP sağlık kontrolleri, canlı loglar ve otomatik güvenli geri alma sunan bağımlılıksız TypeScript dağıtım yönetim aracı.
-- **GitHub Topics:** `devops`, `deployment`, `docker-compose`, `ssh`, `rollback`, `health-check`, `sqlite`, `typescript`, `local-first`, `open-source`
-- **Technologies:** TypeScript (Node.js 24 native), SQLite (`node:sqlite`), HTTP/TCP Probes, Vanilla ES Modules, Node Test Runner, GitHub Actions
+Nothing has been published. Before publishing: let the CI run, try a real staging server, then update the README section about testing.
 
-## Highlights
-- Automatic safe rollback verified end-to-end against a local mock HTTP `503` service, restoring both active and previous release pointers.
-- Strict SSH `BatchMode=yes` argv builder rejecting shell injection in host, user, deploy path, compose filename, and release tags.
-- Zero runtime dependencies — portable zip passes unpacked empty-folder smoke test.
+- **Repository name:** `deploypilot`
+- **Description (EN):** Deploys Docker Compose applications over SSH, checks that they are healthy and goes back when they are not. Local, no account, no dependencies.
+- **Description (TR):** Docker Compose uygulamalarını SSH ile yayına alır, sağlığını denetler, sorun olursa önceki sürüme döner. Yerel, hesapsız, bağımlılıksız.
+- **Topics:** `deployment`, `docker-compose`, `ssh`, `rollback`, `health-check`, `self-hosted`, `typescript`, `sqlite`
+- **Release files:** `releases/1.0.0/DeployPilot-1.0.0.zip`, `SHA256SUMS.txt` (built by `npm run package`)

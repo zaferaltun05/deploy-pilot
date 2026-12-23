@@ -1,0 +1,33 @@
+# Review of DeployPilot 1.0.0
+
+Author of the first version (`2ec00b2`): Antigravity. Reviewer: Claude Code 1. Date: 2026-12-23.
+
+**Result: the first version could not be approved. The reviewer rewrote the core, the page and the tests. Because reviewer and author are now the same, the rewrite still needs an independent look.**
+
+## Findings in `2ec00b2`, shown on the running program
+
+| | Finding | Now |
+|---|---|---|
+| Blocker | Nothing was ever sent to a server. A deployment to a host that does not exist was reported as "Deployment succeeded"; rollback likewise | Real `ssh` runs; every state is read from the server |
+| Blocker | The three green ticks of the checklist were fixed HTML | Nine steps with results from the server |
+| Blocker | No way to create, edit or delete a profile; two invented profiles with invented releases | Full profile handling, empty start page |
+| Blocker | The "live log" appeared after the end; no Docker management | Event stream; service list, logs, restart, stop, start |
+| High | Stored script injection through a profile name | Text is only inserted as text; content security policy |
+| High | YAML injection through the image name; the tag was fixed in the file, so rollback could not work | Validated fields, tag stays a variable |
+| High | Rollback changed the recorded release even when it failed; a failed health check without an earlier release counted as success | Recorded only after a healthy check; separate results |
+| Medium | Unknown server keys were accepted silently | Fingerprint must be confirmed; a changed key stops |
+| Medium | Any local program or account could use the interface; the address could be changed to a public one | Access key for each start; 127.0.0.1 only |
+| Medium | Data location and start script depended on the current folder; wrong Node.js version stated | Fixed; 22.18 or newer |
+| Medium | The tests only used the simulated executor | See below |
+
+## Checks of the rewrite (Windows 11, Node.js 26)
+
+- `npm test`: 29 of 29. 14 of them use the real `ssh` program against a real SSH server on this computer.
+- `npm run test:browser`: 11 steps with real mouse and keyboard input; 56 views checked for contrast, clipping, names and sideways scrolling.
+- `npm run package`, `npm run smoke`: the package starts from another folder and answers.
+- Strict type check with TypeScript: no errors.
+- No third-party packages, no account names or paths in the files.
+
+## Not checked
+
+Real Docker engine, real remote server, Linux and macOS, Node.js 22.18 and 24, the CI run, screen readers.

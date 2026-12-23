@@ -1,91 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DeployPilot — Pre-Flight Deployment & Server Ops Console</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DeployPilot</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="brand">
-          <img src="/logo.svg" alt="DeployPilot logo" />
-          <div>
-            <div class="brand-title" data-i18n="app.name">DeployPilot</div>
-            <div class="brand-sub" data-i18n="app.tagline">Pre-Flight Deployment & Server Ops Console</div>
-          </div>
-        </div>
-        <nav class="nav-tabs" aria-label="Main navigation">
-          <button type="button" class="nav-tab active" data-tab="checklist" data-i18n="nav.checklist">Pre-Flight & Deploy</button>
-          <button type="button" class="nav-tab" data-tab="compose" data-i18n="nav.compose">Docker Compose</button>
-          <button type="button" class="nav-tab" data-tab="logs" data-i18n="nav.logs">Deployment Logs</button>
-        </nav>
-        <div class="topbar-right">
-          <span class="pill mono" data-i18n="status.local">Local Ops · 127.0.0.1</span>
-          <button type="button" id="btn-lang" class="btn btn-sm">TR</button>
-          <button type="button" id="btn-theme" class="btn btn-sm" data-i18n="theme.light">Light</button>
-        </div>
-      </header>
-
-      <main class="workspace">
-        <!-- TAB 1: PRE-FLIGHT & DEPLOY -->
-        <section id="view-checklist" class="ops-grid">
-          <aside class="panel">
-            <h2 class="panel-title" data-i18n="ops.profiles">Deployment Profiles</h2>
-            <div id="profile-list" class="stack" style="margin-top: 12px"></div>
-            <hr class="divider" />
-            <h3 class="panel-title" data-i18n="ops.tools">Detected Local CLI Tools</h3>
-            <div id="tools-list" class="stack" style="margin-top: 10px"></div>
-          </aside>
-
-          <section class="panel">
-            <div class="panel-header">
-              <div>
-                <h2 id="prof-title" class="panel-title">Profile</h2>
-                <div id="prof-meta" class="panel-sub mono"></div>
-              </div>
-              <div class="toolbar">
-                <span class="pill ok mono"><span data-i18n="ops.activeRelease">Active</span>: <strong id="badge-active"></strong></span>
-                <span class="pill mono"><span data-i18n="ops.previousRelease">Prev</span>: <strong id="badge-prev"></strong></span>
-              </div>
-            </div>
-
-            <!-- Numbered Pre-flight checklist -->
-            <div class="checklist">
-              <div class="check-row"><span class="step-num">01</span><span>SSH BatchMode + Key Auth validated (no plaintext password stored)</span><span class="tick">✓</span></div>
-              <div class="check-row"><span class="step-num">02</span><span>Docker Compose manifest & deploy path verified</span><span class="tick">✓</span></div>
-              <div class="check-row"><span class="step-num">03</span><span>Post-deploy HTTP/TCP health probe + automatic rollback armed</span><span class="tick">✓</span></div>
-            </div>
-
-            <div class="toolbar" style="margin: 14px 0">
-              <label for="in-tag" class="panel-sub" data-i18n="ops.releaseTag">Target Release Tag</label>
-              <input id="in-tag" class="input mono" value="v1.5.0" style="width: 140px" />
-              <button type="button" id="btn-dry" class="btn btn-sm" data-i18n="ops.dryRun">Pre-Flight Dry Run</button>
-              <button type="button" id="btn-deploy" class="btn btn-primary btn-sm" data-i18n="ops.deploy">Deploy + Health Check</button>
-              <button type="button" id="btn-rollback" class="btn btn-sm" data-i18n="ops.rollback">Safe Rollback</button>
-              <button type="button" id="btn-probe" class="btn btn-sm" data-i18n="ops.probeHealth">Run HTTP/TCP Health Probe</button>
-            </div>
-
-            <h3 class="panel-title" style="margin-bottom: 8px" data-i18n="ops.liveLog">Live Operation Log</h3>
-            <pre id="live-log" class="log-box mono">Ready for pre-flight check or deployment.</pre>
-          </section>
-        </section>
-
-        <!-- TAB 2: COMPOSE -->
-        <section id="view-compose" class="panel" style="display: none">
-          <h2 class="panel-title" data-i18n="compose.title">Generated Docker Compose Manifest</h2>
-          <pre id="compose-out" class="log-box mono" style="margin-top: 12px"></pre>
-        </section>
-
-        <!-- TAB 3: HISTORY -->
-        <section id="view-logs" class="panel" style="display: none">
-          <h2 class="panel-title" data-i18n="logs.title">Deployment & Rollback History</h2>
-          <div id="history-list" class="stack" style="margin-top: 12px"></div>
-        </section>
-      </main>
-    </div>
+    <div id="app"></div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

@@ -1,212 +1,62 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import type { Profile } from "./profile.ts";
 
-export interface DeployProfile {
-  id: string;
-  name: string;
-  environment: string;
-  sshHost: string;
-  sshPort: number;
-  sshUser: string;
-  sshKeyPath: string;
-  deployDir: string;
-  composeFile: string;
-  imageName: string;
-  healthUrl: string;
-  healthTcpPort: number;
-  activeRelease: string;
-  previousRelease: string;
-  updatedUtc: string;
-}
+export type Status = "running" | "success" | "ready" | "blocked" | "failed" | "rolled_back" | "rollback_failed" | "cancelled" | "interrupted";
+export interface LogEvent { t: string; step: string; level: "info" | "ok" | "warn" | "error" | "out"; key?: string; args?: Record<string, string>; text?: string }
+export interface RunInfo { id: string; profileId: string; profileName: string; kind: string; tag: string; from: string; status: Status; started: string; finished: string }
 
-export interface DeploymentRecord {
-  id: string;
-  profileId: string;
-  releaseTag: string;
-  action: "deploy" | "rollback" | "dry_run";
-  status: "success" | "rolled_back" | "failed" | "dry_run";
-  startedUtc: string;
-  finishedUtc: string;
-  logText: string;
-}
-
-export class DeployStore {
+/** Profiles and history in one SQLite file. */
+export class Store {
   private db: DatabaseSync;
 
-  constructor(dbPath: string) {
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    this.db = new DatabaseSync(dbPath);
+  constructor(file: string) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    this.db = new DatabaseSync(file);
+    const { user_version: version } = this.db.prepare("PRAGMA user_version").get() as { user_version: number };
+    if (version > 1) { this.db.close(); throw new Error("The data file was written by a newer DeployPilot version."); }
     this.db.exec(`
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE IF NOT EXISTS profiles (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        environment TEXT NOT NULL,
-        ssh_host TEXT NOT NULL,
-        ssh_port INTEGER NOT NULL DEFAULT 22,
-        ssh_user TEXT NOT NULL,
-        ssh_key_path TEXT NOT NULL DEFAULT '',
-        deploy_dir TEXT NOT NULL,
-        compose_file TEXT NOT NULL DEFAULT 'docker-compose.yml',
-        image_name TEXT NOT NULL DEFAULT 'app/service',
-        health_url TEXT NOT NULL DEFAULT '',
-        health_tcp_port INTEGER NOT NULL DEFAULT 0,
-        active_release TEXT NOT NULL DEFAULT 'v1.0.0',
-        previous_release TEXT NOT NULL DEFAULT '',
-        updated_utc TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS deployments (
-        id TEXT PRIMARY KEY,
-        profile_id TEXT NOT NULL,
-        release_tag TEXT NOT NULL,
-        action TEXT NOT NULL,
-        status TEXT NOT NULL,
-        started_utc TEXT NOT NULL,
-        finished_utc TEXT NOT NULL,
-        log_text TEXT NOT NULL
-      );
-    `);
-
-    const countRow = this.db.prepare("SELECT COUNT(*) as c FROM profiles").get() as { c: number };
-    if (countRow.c === 0) {
-      this.seedDefaults();
-    }
+      PRAGMA journal_mode=WAL;
+      CREATE TABLE IF NOT EXISTS profiles(id TEXT PRIMARY KEY, json TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, profile TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, tag TEXT NOT NULL, origin TEXT NOT NULL,
+        status TEXT NOT NULL, started TEXT NOT NULL, finished TEXT NOT NULL, log TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS runs_started ON runs(started);
+      CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      PRAGMA user_version=1;`);
+    // A run that was active when the program ended has no known result.
+    this.db.exec("UPDATE runs SET status='interrupted' WHERE status='running'");
+    this.db.exec("DELETE FROM runs WHERE id NOT IN (SELECT id FROM runs ORDER BY started DESC LIMIT 500)");
   }
 
-  close(): void {
-    this.db.close();
+  close(): void { this.db.close(); }
+
+  profiles(): Profile[] {
+    return (this.db.prepare("SELECT json FROM profiles").all() as { json: string }[]).map((r) => JSON.parse(r.json) as Profile).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  profile(id: string): Profile | undefined { return this.profiles().find((p) => p.id === id); }
+  saveProfile(p: Profile): void { this.db.prepare("INSERT INTO profiles VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json").run(p.id, JSON.stringify(p)); }
+  deleteProfile(id: string): void { this.db.prepare("DELETE FROM profiles WHERE id=?").run(id); }
+  /** All or none. */
+  addProfiles(list: Profile[]): void {
+    this.db.exec("BEGIN");
+    try { list.forEach((p) => this.saveProfile(p)); this.db.exec("COMMIT"); } catch (e) { this.db.exec("ROLLBACK"); throw e; }
   }
 
-  private seedDefaults(): void {
-    const now = new Date().toISOString();
-    this.upsertProfile({
-      id: "prof-staging",
-      name: "Staging Web API (Example)",
-      environment: "staging",
-      sshHost: "192.168.50.10",
-      sshPort: 22,
-      sshUser: "deploy",
-      sshKeyPath: "~/.ssh/id_ed25519",
-      deployDir: "/srv/staging-api",
-      composeFile: "docker-compose.yml",
-      imageName: "ghcr.io/example/web-api",
-      healthUrl: "http://127.0.0.1:47900/health",
-      healthTcpPort: 47900,
-      activeRelease: "v1.4.2",
-      previousRelease: "v1.4.1",
-      updatedUtc: now,
-    });
-    this.upsertProfile({
-      id: "prof-worker",
-      name: "Queue Worker Fleet (Example)",
-      environment: "production",
-      sshHost: "10.20.0.15",
-      sshPort: 2222,
-      sshUser: "ops",
-      sshKeyPath: "~/.ssh/prod_ed25519",
-      deployDir: "/srv/queue-worker",
-      composeFile: "compose.prod.yml",
-      imageName: "ghcr.io/example/worker",
-      healthUrl: "",
-      healthTcpPort: 6379,
-      activeRelease: "v2.1.0",
-      previousRelease: "v2.0.9",
-      updatedUtc: now,
-    });
+  saveRun(r: RunInfo, log: LogEvent[]): void {
+    this.db.prepare("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status, tag=excluded.tag, origin=excluded.origin, finished=excluded.finished, log=excluded.log")
+      .run(r.id, r.profileId, r.profileName, r.kind, r.tag, r.from, r.status, r.started, r.finished, JSON.stringify(log));
+  }
+  runs(limit = 100): RunInfo[] {
+    return (this.db.prepare("SELECT * FROM runs ORDER BY started DESC LIMIT ?").all(limit) as Record<string, string>[]).map(info);
+  }
+  run(id: string): (RunInfo & { log: LogEvent[] }) | undefined {
+    const row = this.db.prepare("SELECT * FROM runs WHERE id=?").get(id) as Record<string, string> | undefined;
+    return row && { ...info(row), log: JSON.parse(row.log) as LogEvent[] };
   }
 
-  listProfiles(): DeployProfile[] {
-    const rows = this.db.prepare("SELECT * FROM profiles ORDER BY name").all() as Array<Record<string, unknown>>;
-    return rows.map(this.mapProfile);
-  }
-
-  getProfile(id: string): DeployProfile | null {
-    const row = this.db.prepare("SELECT * FROM profiles WHERE id = ?").get(id) as Record<string, unknown> | undefined;
-    return row ? this.mapProfile(row) : null;
-  }
-
-  upsertProfile(p: Omit<DeployProfile, "updatedUtc"> & { updatedUtc?: string }): DeployProfile {
-    const now = p.updatedUtc || new Date().toISOString();
-    this.db
-      .prepare(
-        `INSERT INTO profiles (
-          id, name, environment, ssh_host, ssh_port, ssh_user, ssh_key_path,
-          deploy_dir, compose_file, image_name, health_url, health_tcp_port,
-          active_release, previous_release, updated_utc
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-          name=excluded.name, environment=excluded.environment, ssh_host=excluded.ssh_host,
-          ssh_port=excluded.ssh_port, ssh_user=excluded.ssh_user, ssh_key_path=excluded.ssh_key_path,
-          deploy_dir=excluded.deploy_dir, compose_file=excluded.compose_file, image_name=excluded.image_name,
-          health_url=excluded.health_url, health_tcp_port=excluded.health_tcp_port,
-          active_release=excluded.active_release, previous_release=excluded.previous_release,
-          updated_utc=excluded.updated_utc`
-      )
-      .run(
-        p.id,
-        p.name,
-        p.environment,
-        p.sshHost,
-        p.sshPort,
-        p.sshUser,
-        p.sshKeyPath,
-        p.deployDir,
-        p.composeFile,
-        p.imageName,
-        p.healthUrl,
-        p.healthTcpPort,
-        p.activeRelease,
-        p.previousRelease,
-        now
-      );
-    return this.getProfile(p.id)!;
-  }
-
-  addDeployment(rec: DeploymentRecord): void {
-    this.db
-      .prepare(
-        `INSERT INTO deployments (id, profile_id, release_tag, action, status, started_utc, finished_utc, log_text)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(rec.id, rec.profileId, rec.releaseTag, rec.action, rec.status, rec.startedUtc, rec.finishedUtc, rec.logText);
-  }
-
-  listDeployments(profileId?: string): DeploymentRecord[] {
-    const rows = (
-      profileId
-        ? this.db.prepare("SELECT * FROM deployments WHERE profile_id = ? ORDER BY started_utc DESC LIMIT 50").all(profileId)
-        : this.db.prepare("SELECT * FROM deployments ORDER BY started_utc DESC LIMIT 50").all()
-    ) as Array<Record<string, unknown>>;
-    return rows.map((r) => ({
-      id: String(r.id),
-      profileId: String(r.profile_id),
-      releaseTag: String(r.release_tag),
-      action: r.action as DeploymentRecord["action"],
-      status: r.status as DeploymentRecord["status"],
-      startedUtc: String(r.started_utc),
-      finishedUtc: String(r.finished_utc),
-      logText: String(r.log_text),
-    }));
-  }
-
-  private mapProfile(r: Record<string, unknown>): DeployProfile {
-    return {
-      id: String(r.id),
-      name: String(r.name),
-      environment: String(r.environment),
-      sshHost: String(r.ssh_host),
-      sshPort: Number(r.ssh_port),
-      sshUser: String(r.ssh_user),
-      sshKeyPath: String(r.ssh_key_path),
-      deployDir: String(r.deploy_dir),
-      composeFile: String(r.compose_file),
-      imageName: String(r.image_name),
-      healthUrl: String(r.health_url),
-      healthTcpPort: Number(r.health_tcp_port),
-      activeRelease: String(r.active_release),
-      previousRelease: String(r.previous_release),
-      updatedUtc: String(r.updated_utc),
-    };
-  }
+  setting(key: string): string | undefined { return (this.db.prepare("SELECT value FROM settings WHERE key=?").get(key) as { value: string } | undefined)?.value; }
+  setSetting(key: string, value: string): void { this.db.prepare("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(key, value); }
 }
+
+const info = (r: Record<string, string>): RunInfo => ({ id: r.id, profileId: r.profile, profileName: r.name, kind: r.kind, tag: r.tag, from: r.origin, status: r.status as Status, started: r.started, finished: r.finished });

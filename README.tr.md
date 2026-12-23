@@ -1,30 +1,42 @@
+<p align="center"><img src="src/web/logo.svg" alt="" width="96" height="96" /></p>
+
 # DeployPilot
 
-<p align="center">
-  <img src="assets/logo.svg" alt="DeployPilot Logosu" width="120" height="120" />
-</p>
+Docker Compose uygulamalarını SSH ile kendi sunucularınızda yayına alır, yeni sürümün sağlıklı çalıştığını denetler, çalışmıyorsa önceki sürüme döner. Bilgisayarınızda, tarayıcınızda çalışır; hesap gerekmez.
 
-**DeployPilot**, Node.js 24'ün yerleşik **SQLite (`node:sqlite` WAL)** motoru üzerine kurulu, sıfır harici bağımlılıklı yerel bir uygulama ve sunucu dağıtım yönetim merkezidir. SSH/Docker Compose profilleri, uçuş öncesi ön izleme (dry run), gerçek HTTP/TCP sağlık kontrolleri, canlı log izleme ve sağlık kontrolü başarısız olduğunda otomatik geri alma (rollback) sunar.
+[English](README.md) · [Kullanım kılavuzu (İngilizce)](docs/USER_GUIDE.md) · [Mimari (İngilizce)](docs/ARCHITECTURE.md) · [Güvenlik (İngilizce)](SECURITY.md)
 
-- **İngilizce belge:** [README.md](README.md)
-- **Kullanıcı Kılavuzu:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- **Mimari:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Güvenlik Politikası:** [SECURITY.md](SECURITY.md)
+![Otomatik geri alma](docs/screenshots/rollback-light-tr.png)
 
-## Ekran Görüntüleri
+## Neler yapar
 
-| Dağıtım Kontrol Merkezi (Koyu · EN) | Dağıtım Kontrol Merkezi (Açık · TR) |
-|---|---|
-| ![DeployPilot Koyu EN](docs/screenshots/ops-dark-en.png) | ![DeployPilot Açık TR](docs/screenshots/ops-light-tr.png) |
+- **Her yayından önce kontrol listesi.** Bağlantı, sunucu anahtarı, Docker, klasör, boş yer, compose dosyası ve geri dönüş yolu sunucudan okunur. Eksik varsa hiçbir şey değiştirilmez.
+- **Geri dönüşlü yayın.** İndirme, başlatma, sağlık denetimi. Sağlıksız sürümün yerine önceki sürüm gelir ve o da denetlenir. Elle de geri dönebilirsiniz.
+- **Sağlık denetimi:** web adresi, port ve kapsayıcı durumu; bilgisayarınızdan ya da sunucunun kendisinden.
+- **Canlı günlük:** yayın işleminin ve çalışan servislerin günlüğü; tek tek servisleri yeniden başlatma, durdurma, başlatma.
+- **Compose dosyası:** Sunucudaki dosyayı gösterir, yoksa küçük bir dosya oluşturur.
+- **Profiller ve geçmiş** yerel bir SQLite dosyasında durur; dışa ve içe aktarılabilir. Türkçe ve İngilizce, açık ve koyu.
 
-## Hızlı Başlangıç
+## Başlatma
 
-Node.js 22.6+ ile `npm install` gerekmeden doğrudan çalışır:
+[Node.js](https://nodejs.org) 22.18 ya da üstü ve `ssh` programı gerekir (Windows 10/11, macOS ve Linux'ta hazır gelir). Kurulacak başka bir şey yoktur.
+
 ```bash
 npm start
 ```
-Tarayıcınızda `http://127.0.0.1:47900` adresini açın.
+
+Ekrana yazılan adresi açın; adres, o çalıştırmaya özel erişim anahtarını içerir. Paketteki `start-deploypilot.cmd` ve `start-deploypilot.sh` tarayıcıyı da açar.
+
+Sunucuda POSIX kabuğu, Compose eklentisiyle Docker ve SSH anahtarıyla giren, Docker kullanabilen bir hesap olmalıdır. Compose dosyası `RELEASE_TAG` değişkenini kullanmalıdır:
+
+```yaml
+image: "ghcr.io/me/shop:${RELEASE_TAG:?}"
+```
+
+## Ne sınandı, ne sınanmadı
+
+Sınamalar gerçek `ssh` programını ve aynı bilgisayardaki gerçek bir SSH sunucusunu kullanır. **O sunucudaki Docker, yerine geçen bir betiktir**: gerçek bir Docker motoru ya da uzak bir canlı sunucu kullanılmadı. Oluşturulan compose dosyası, kuruluysa gerçek `docker compose config` ile denetlenir. Sınamalar Windows 11 ve Node.js 26 ile yapıldı; Linux ile Node.js 22.18 ve 24 için hazırlanan CI henüz çalıştırılmadı. Ayrıntılar: [bilinen sınırlar (İngilizce)](docs/KNOWN_LIMITATIONS.md).
 
 ## Lisans
 
-MIT — bkz. [LICENSE](LICENSE) ve [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE)
