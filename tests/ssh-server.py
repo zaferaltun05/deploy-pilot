@@ -5,29 +5,25 @@ import asyncssh
 work, bash = sys.argv[1], sys.argv[2]
 logging.basicConfig(level=logging.INFO, format="%(relativeCreated)d %(message)s")  # shown when a test waits too long
 
-async def feed(process, stdin):
-    """Scripts replace their input with /dev/null. On Linux that breaks the pipe, which must not end the connection."""
-    try:
-        stdin.write(await process.stdin.read())
-        await stdin.drain()
-        stdin.close()
-    except (BrokenPipeError, ConnectionResetError):
-        pass
+async def pass_on(source, target):
+    """Not asyncssh's own redirect: that ends all output as soon as stderr ends, and "exec ... 2>&1" ends stderr at once."""
+    while data := await source.read(65536):
+        target.write(data)
 
 async def handle(process):
     env = dict(os.environ, HOME=process.env.get("HOME", "") or work.replace("\\", "/"), PATH=os.path.join(work, "bin") + os.pathsep + os.environ["PATH"], FAKE=work.replace("\\", "/"))
     child = await asyncio.create_subprocess_exec(bash, "-c", process.command or "exit 1", env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-    await process.redirect(stdout=child.stdout, stderr=child.stderr)
-    feeding = asyncio.ensure_future(feed(process, child.stdin))
+    await process.redirect(stdin=child.stdin)
+    output = asyncio.gather(pass_on(child.stdout, process.stdout), pass_on(child.stderr, process.stderr))
     code = asyncio.ensure_future(child.wait())
     gone = asyncio.ensure_future(process.channel.wait_closed())
     await asyncio.wait([code, gone], return_when=asyncio.FIRST_COMPLETED)
     if code.done():
-        await process.stdout.drain()
+        await output
         process.exit(code.result())
     else:
         child.kill()
-    feeding.cancel()
+        output.cancel()
 
 async def main():
     server = await asyncssh.listen("127.0.0.1", 0, server_host_keys=[os.path.join(work, "host_key")], authorized_client_keys=os.path.join(work, "client_key.pub"), process_factory=handle, encoding=None)
