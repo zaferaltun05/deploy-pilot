@@ -24,6 +24,8 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install asyncssh==2.25.0
       - run: npm test
+      - run: npm run test:docker # a real Docker engine behind a real OpenSSH server
+        if: runner.os == 'Linux'
       - run: npm run test:browser
       - run: npm run package
       - run: npm run smoke
