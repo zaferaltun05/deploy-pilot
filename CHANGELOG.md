@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 – not published yet
+## 1.0.0 - 2026-12-23
 
 - Checklist read from the server before each deployment
 - Deployment with health check, automatic and manual rollback, and a lock on the server

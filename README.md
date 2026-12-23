@@ -25,6 +25,8 @@ Deploys Docker Compose applications to your own servers over SSH, checks that th
 
 You need [Node.js](https://nodejs.org) 22.18 or newer and the `ssh` program (part of Windows 10/11, macOS and Linux). There is nothing to install.
 
+Download the ZIP from the [releases page](https://github.com/zaferaltun05/deploy-pilot/releases), compare it with `SHA256SUMS.txt` and unpack it, or clone the repository. Then:
+
 ```bash
 npm start
 ```

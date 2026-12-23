@@ -21,6 +21,8 @@ Docker Compose uygulamalarını SSH ile kendi sunucularınızda yayına alır, y
 
 [Node.js](https://nodejs.org) 22.18 ya da üstü ve `ssh` programı gerekir (Windows 10/11, macOS ve Linux'ta hazır gelir). Kurulacak başka bir şey yoktur.
 
+ZIP dosyasını [sürümler sayfasından](https://github.com/zaferaltun05/deploy-pilot/releases) indirip `SHA256SUMS.txt` ile karşılaştırın ve açın ya da depoyu klonlayın. Sonra:
+
 ```bash
 npm start
 ```
