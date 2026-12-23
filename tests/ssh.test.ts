@@ -14,7 +14,7 @@ let s: Awaited<ReturnType<typeof startServer>>, store: Store, ssh: Ssh, d: Deplo
 const keys = (r: Run) => r.log.map((e) => e.key ?? "");
 const go = async (kind: Kind, tag = "", p: Profile = s.profile(), more: object = {}) => { const r = d.start(p, kind, { tag, ...more }); await r.finished; return r; };
 const state = () => fs.readFileSync(path.join(s.dir, ".deploypilot/state"), "utf8");
-const until = async (f: () => boolean) => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 50)); assert.ok(f(), "waited too long"); };
+const until = async (f: () => boolean, seen: () => unknown = () => "") => { for (let i = 0; i < 200 && !f(); i++) await new Promise((r) => setTimeout(r, 50)); assert.ok(f(), `waited too long ${JSON.stringify(seen())}`); };
 
 before(async () => {
   s = await startServer();
@@ -146,7 +146,7 @@ test("services, probes from the server, logs and control", async () => {
   assert.deepEqual(probes.map((x) => [x.kind, x.ok]), [["http", true], ["tcp", true]]);
   assert.equal((await d.probe(s.profile({ healthFrom: "server", healthUrl: "", healthPort: 1 })))[0].ok, false);
   const logs = d.start(p, "logs", { service: "web" });
-  await until(() => logs.log.some((e) => e.text?.includes("<b>world</b>")));
+  await until(() => logs.log.some((e) => e.text?.includes("<b>world</b>")), () => [logs.info, logs.log, s.read("calls").split("\n").slice(-4)]);
   logs.cancel();
   await logs.finished;
   assert.equal(logs.info.status, "cancelled");
