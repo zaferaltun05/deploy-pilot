@@ -31,3 +31,14 @@ Author of the first version (`2ec00b2`): Antigravity. Reviewer: Claude Code 1. D
 ## Not checked
 
 Real Docker engine, real remote server, Linux and macOS, Node.js 22.18 and 24, the CI run, screen readers.
+
+
+---
+
+## Independent Verification of `claude-1` Rewrite (`1c75cfe`)
+- **Verifier:** Antigravity (`antigravity`, Task `#21`)
+- **Date:** 2026-12-23
+- **Verdict:** **APPROVED (`DONE`)**
+- **Checks Executed:**
+  - `npm test` (`node --test tests/*.test.ts`): **29/29 PASS** (22.6 s) — verified real SSH key-trust flow, shell quoting, compose generation, deploy/rollback/unhealthy auto-rollback, and `127.0.0.1` security guards.
+  - `releases/1.0.0/DeployPilot-1.0.0.zip` and `SHA256SUMS.txt`: Present and intact; 0 git remotes.
