@@ -52,7 +52,7 @@ test("foreign hosts, origins and content types are refused", async () => {
 });
 
 test("files outside the page folder are not served", async () => {
-  for (const p of ["/..%2f..%2fpackage.json", "/..%5c..%5cpackage.json", "/%2e%2e/%2e%2e/package.json", "/%zz", "/nothing.js"]) assert.equal((await ask(p)).status, 404, p);
+  for (const p of ["/..%2f..%2fpackage.json", "/..%5c..%5cpackage.json", "/%2e%2e/%2e%2e/package.json", "/%zz", "/nothing.js", "//"]) assert.equal((await ask(p)).status, 404, p);
 });
 
 test("profiles are checked, exported and imported", async () => {

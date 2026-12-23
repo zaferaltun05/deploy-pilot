@@ -84,7 +84,8 @@ export function createServer(options: Options) {
     // A web site that points its own name at 127.0.0.1 shows up here with that name.
     if (!hosts.includes((req.headers.host ?? "").toLowerCase())) return json(res, 403, { error: { key: "error.forbidden", args: {} } });
     if (req.headers.origin && !hosts.includes(req.headers.origin.toLowerCase().replace(/^http:\/\//, ""))) return json(res, 403, { error: { key: "error.forbidden", args: {} } });
-    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    let url: URL;
+    try { url = new URL(req.url ?? "/", "http://127.0.0.1"); } catch { return json(res, 404, { error: { key: "error.notFound", args: {} } }); }
     if (req.method === "GET" && url.pathname === "/" && known(url.searchParams.get("key") ?? undefined)) {
       res.writeHead(302, { ...SAFE, Location: "/", "Set-Cookie": `deploypilot${port}=${key}; HttpOnly; SameSite=Strict; Path=/` });
       return void res.end();
