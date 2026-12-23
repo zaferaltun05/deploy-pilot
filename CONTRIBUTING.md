@@ -8,6 +8,7 @@ The tests need a real SSH server. It comes from the Python package asyncssh; `ss
 python -m venv .venv-test
 .venv-test/Scripts/python -m pip install asyncssh==2.25.0   # Linux, macOS: .venv-test/bin/python
 npm test
+npm run test:docker     # Linux only: real Docker engine and OpenSSH server; loads two small images from Docker Hub
 npm run test:browser    # Edge, Chrome or Chromium; BROWSER=<path> selects one, -- --shots renews the screenshots
 npm run package && npm run smoke
 ```

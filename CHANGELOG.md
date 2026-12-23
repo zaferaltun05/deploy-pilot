@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Test against a real Docker engine and OpenSSH server in the CI; the program itself is unchanged
+
 ## 1.0.0 - 2026-12-23
 
 - Checklist read from the server before each deployment

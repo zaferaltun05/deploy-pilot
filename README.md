@@ -41,10 +41,11 @@ image: "ghcr.io/me/shop:${RELEASE_TAG:?}"
 
 ## What was tested, and what was not
 
-The tests use the real `ssh` program and a real SSH server on the same computer. **Docker on that server is a stand-in script**: no real Docker engine and no remote production server was used. Compose files made by DeployPilot are checked by the real `docker compose config` when it is installed. Tests ran on Windows 11 with Node.js 26; the CI file for Linux and for Node.js 22.18 and 24 has not run yet. See [known limitations](docs/KNOWN_LIMITATIONS.md).
+Most tests use the real `ssh` program, a real SSH server on the same computer and a stand-in script for Docker. On Linux, the CI also deploys to a **real Docker engine behind a real OpenSSH server** (Docker 29.4, Compose 5.1): two releases, the way back, an unhealthy and a missing release, logs and control. That server is the CI machine itself; **no remote production server was used**. Compose files made by DeployPilot are checked by the real `docker compose config` when it is installed. Tests ran on Windows 11 with Node.js 26, and in the CI on Windows and Linux with Node.js 22.18 and 24. See [known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ```bash
 npm test               # needs Python with asyncssh, see CONTRIBUTING.md
+npm run test:docker    # Linux with Docker and sshd
 npm run test:browser
 npm run package && npm run smoke
 ```

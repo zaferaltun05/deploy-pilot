@@ -1,7 +1,7 @@
 # Known limitations
 
 **Not tested**
-- A real Docker engine and a real remote server. The SSH part is tested with the real `ssh` program against a real SSH server on the same computer; `docker` there is a script (`tests/fake-docker.sh`). Try a staging server first.
+- A real remote server. The CI deploys to a real Docker engine behind a real OpenSSH server, but on the same machine and with a small test application. The other tests use a script instead of Docker (`tests/fake-docker.sh`). Try a staging server first.
 - macOS as the computer DeployPilot runs on. The CI runs all tests on Windows and Linux with Node.js 22.18 and 24; Node.js 26 was tested on Windows 11.
 - Screen readers. Names, contrast, focus and keyboard use of the tabs are checked automatically.
 

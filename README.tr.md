@@ -37,7 +37,7 @@ image: "ghcr.io/me/shop:${RELEASE_TAG:?}"
 
 ## Ne sınandı, ne sınanmadı
 
-Sınamalar gerçek `ssh` programını ve aynı bilgisayardaki gerçek bir SSH sunucusunu kullanır. **O sunucudaki Docker, yerine geçen bir betiktir**: gerçek bir Docker motoru ya da uzak bir canlı sunucu kullanılmadı. Oluşturulan compose dosyası, kuruluysa gerçek `docker compose config` ile denetlenir. Sınamalar Windows 11 ve Node.js 26 ile yapıldı; Linux ile Node.js 22.18 ve 24 için hazırlanan CI henüz çalıştırılmadı. Ayrıntılar: [bilinen sınırlar (İngilizce)](docs/KNOWN_LIMITATIONS.md).
+Sınamaların çoğu gerçek `ssh` programını, aynı bilgisayardaki gerçek bir SSH sunucusunu ve Docker yerine geçen bir betiği kullanır. CI, Linux üzerinde ayrıca **gerçek bir OpenSSH sunucusunun arkasındaki gerçek Docker motoruna** dağıtım yapar (Docker 29.4, Compose 5.1): iki sürüm, geri dönüş, sağlıksız ve bulunmayan sürüm, günlükler ve denetim. O sunucu CI makinesinin kendisidir; **uzak bir canlı sunucu kullanılmadı**. Oluşturulan compose dosyası, kuruluysa gerçek `docker compose config` ile denetlenir. Sınamalar Windows 11 ve Node.js 26 ile, CI'da ise Windows ve Linux üzerinde Node.js 22.18 ve 24 ile yapıldı. Ayrıntılar: [bilinen sınırlar (İngilizce)](docs/KNOWN_LIMITATIONS.md).
 
 ## Nasıl geliştirildi?
 
