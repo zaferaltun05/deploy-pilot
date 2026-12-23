@@ -43,7 +43,7 @@ export async function startServer() {
     healthUrl: `http://127.0.0.1:${appPort}/health`, healthPort: 0, healthFrom: "here", healthTries: 2, ...more,
   });
   return {
-    work, port, appPort, profile, read, file, dir: path.join(work, "apps", "my shop"),
+    work, port, appPort, profile, read, file, serverLog: () => err.slice(-3000), dir: path.join(work, "apps", "my shop"),
     async stop() { app.close(); app.closeAllConnections(); const end = new Promise((r) => child.once("close", r)); child.kill(); await end; fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 }); },
   };
 }

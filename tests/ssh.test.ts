@@ -146,7 +146,7 @@ test("services, probes from the server, logs and control", async () => {
   assert.deepEqual(probes.map((x) => [x.kind, x.ok]), [["http", true], ["tcp", true]]);
   assert.equal((await d.probe(s.profile({ healthFrom: "server", healthUrl: "", healthPort: 1 })))[0].ok, false);
   const logs = d.start(p, "logs", { service: "web" });
-  await until(() => logs.log.some((e) => e.text?.includes("<b>world</b>")), () => [logs.info, logs.log, s.read("calls").split("\n").slice(-4)]);
+  await until(() => logs.log.some((e) => e.text?.includes("<b>world</b>")), () => [logs.info, logs.log, s.serverLog()]);
   logs.cancel();
   await logs.finished;
   assert.equal(logs.info.status, "cancelled");

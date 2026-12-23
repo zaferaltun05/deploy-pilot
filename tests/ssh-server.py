@@ -1,8 +1,9 @@
 """A real SSH server for the tests: loopback only, one key, commands run in a local bash. Needs asyncssh."""
-import asyncio, os, sys
+import asyncio, logging, os, sys
 import asyncssh
 
 work, bash = sys.argv[1], sys.argv[2]
+logging.basicConfig(level=logging.INFO, format="%(relativeCreated)d %(message)s")  # shown when a test waits too long
 
 async def feed(process, stdin):
     """Scripts replace their input with /dev/null. On Linux that breaks the pipe, which must not end the connection."""
