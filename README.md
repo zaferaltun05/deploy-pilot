@@ -47,6 +47,10 @@ npm run test:browser
 npm run package && npm run smoke
 ```
 
+## How it was made
+
+DeployPilot was developed with AI coding agents (Claude Code and Antigravity) under human direction. The review notes are in [docs/REVIEW.md](docs/REVIEW.md).
+
 ## License
 
 [MIT](LICENSE)

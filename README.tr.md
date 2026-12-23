@@ -37,6 +37,10 @@ image: "ghcr.io/me/shop:${RELEASE_TAG:?}"
 
 Sınamalar gerçek `ssh` programını ve aynı bilgisayardaki gerçek bir SSH sunucusunu kullanır. **O sunucudaki Docker, yerine geçen bir betiktir**: gerçek bir Docker motoru ya da uzak bir canlı sunucu kullanılmadı. Oluşturulan compose dosyası, kuruluysa gerçek `docker compose config` ile denetlenir. Sınamalar Windows 11 ve Node.js 26 ile yapıldı; Linux ile Node.js 22.18 ve 24 için hazırlanan CI henüz çalıştırılmadı. Ayrıntılar: [bilinen sınırlar (İngilizce)](docs/KNOWN_LIMITATIONS.md).
 
+## Nasıl geliştirildi?
+
+DeployPilot, insan yönlendirmesiyle yapay zekâ kodlama ajanları (Claude Code ve Antigravity) kullanılarak geliştirildi. İnceleme notları: [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Lisans
 
 [MIT](LICENSE)
